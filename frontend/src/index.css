@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+}
+
+.glass {
+  @apply bg-white/80 dark:bg-slate-900/70 backdrop-blur-md border border-white/40 dark:border-slate-700/60 shadow-xl shadow-emerald-900/5;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}

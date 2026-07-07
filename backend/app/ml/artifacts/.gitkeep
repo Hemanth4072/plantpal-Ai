@@ -1,0 +1,5 @@
+Trained Keras model and `class_names.json` are written here after you run:
+
+`python -m app.ml.train_model --demo`
+
+From the `backend/` directory.

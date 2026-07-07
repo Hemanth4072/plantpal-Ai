@@ -1,0 +1,11 @@
+{
+  "classes": [
+    "healthy",
+    "powdery_mildew",
+    "leaf_spot",
+    "rust",
+    "blight",
+    "bacterial_infection",
+    "nutrient_deficiency"
+  ]
+}
