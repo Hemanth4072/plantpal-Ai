@@ -111,6 +111,3 @@ plant-pal-ai/
 - Uploaded images and heatmaps are stored under `backend/uploads/` and served at `/static/uploads/`.
 - Replace the demo training images with your own dataset for meaningful accuracy; the demo run is for **end-to-end wiring**, not agronomic validation.
 
-## License
-
-Use and modify freely for academic or commercial projects; verify agronomy and pesticide guidance with local regulations and experts.
