@@ -1,82 +1,82 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import {
-  fetchMe,
-  loginUser,
-  registerUser,
-  setAuthToken,
-} from '../services/api';
+import { supabase, fetchMe } from '../services/api';
 
 const AuthContext = createContext(null);
 
-const TOKEN_KEY = 'plantpal_token';
-
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(!!token);
-
-  const applyToken = useCallback((t) => {
-    if (t) {
-      localStorage.setItem(TOKEN_KEY, t);
-      setAuthToken(t);
-      setToken(t);
-    } else {
-      localStorage.removeItem(TOKEN_KEY);
-      setAuthToken(null);
-      setToken(null);
-      setUser(null);
-    }
-  }, []);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (token) {
-      setAuthToken(token);
-      setLoading(true);
-      fetchMe()
-        .then(setUser)
-        .catch(() => {
-          applyToken(null);
-        })
-        .finally(() => setLoading(false));
-    } else {
-      setAuthToken(null);
-      setUser(null);
-      setLoading(false);
-    }
-  }, [token, applyToken]);
+    let mounted = true;
 
-  const login = useCallback(
-    async (email, password) => {
-      const data = await loginUser({ email, password });
-      applyToken(data.access_token);
-    },
-    [applyToken]
-  );
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!mounted) return;
+      if (session) {
+        fetchMe()
+          .then((u) => mounted && setUser(u))
+          .catch(() => mounted && setUser(null))
+          .finally(() => mounted && setLoading(false));
+      } else {
+        setLoading(false);
+      }
+    });
 
-  const register = useCallback(
-    async (payload) => {
-      await registerUser(payload);
-      const data = await loginUser({ email: payload.email, password: payload.password });
-      applyToken(data.access_token);
-    },
-    [applyToken]
-  );
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      (async () => {
+        if (event === 'SIGNED_OUT' || !session) {
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          try {
+            const u = await fetchMe();
+            if (mounted) setUser(u);
+          } catch {
+            if (mounted) setUser(null);
+          } finally {
+            if (mounted) setLoading(false);
+          }
+        }
+      })();
+    });
 
-  const logout = useCallback(() => {
-    applyToken(null);
-  }, [applyToken]);
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const login = useCallback(async (email, password) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  }, []);
+
+  const register = useCallback(async (payload) => {
+    const { error } = await supabase.auth.signUp({
+      email: payload.email,
+      password: payload.password,
+      options: { data: { full_name: payload.full_name } },
+    });
+    if (error) throw error;
+  }, []);
+
+  const logout = useCallback(async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+  }, []);
 
   const value = useMemo(
     () => ({
       user,
-      token,
       loading,
       login,
       register,
       logout,
       isAuthenticated: !!user,
     }),
-    [user, token, loading, login, register, logout]
+    [user, loading, login, register, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

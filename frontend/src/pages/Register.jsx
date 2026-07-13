@@ -40,12 +40,7 @@ export default function RegisterPage() {
       toast.success('Account created');
       navigate('/', { replace: true });
     } catch (err) {
-      const d = err.response?.data?.detail;
-      if (Array.isArray(d)) {
-        toast.error(d.map((x) => x.msg).join(', '));
-      } else {
-        toast.error(typeof d === 'string' ? d : 'Registration failed');
-      }
+      toast.error(err.message || 'Registration failed');
     } finally {
       setBusy(false);
     }

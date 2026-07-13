@@ -36,8 +36,7 @@ export default function LoginPage() {
       toast.success('Welcome back');
       navigate((loc.state && loc.state.from) || '/', { replace: true });
     } catch (err) {
-      const d = err.response?.data?.detail;
-      toast.error(typeof d === 'string' ? d : 'Login failed');
+      toast.error(err.message || 'Login failed');
     } finally {
       setBusy(false);
     }

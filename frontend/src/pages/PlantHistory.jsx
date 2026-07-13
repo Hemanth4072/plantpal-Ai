@@ -32,9 +32,7 @@ export default function PlantHistoryPage() {
       </div>
       <div className="space-y-4">
         {rows.map((r) => {
-          const heat = r.highlight_image_path
-            ? staticUrl(`/static/uploads/${String(r.highlight_image_path).split(/[/\\]/).pop()}`)
-            : null;
+          const heat = r.image_path || null;
           return (
             <motion.article
               key={r.id}

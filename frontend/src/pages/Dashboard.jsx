@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Sprout, AlertTriangle, Activity, Bell } from 'lucide-react';
+import { Sprout, TriangleAlert as AlertTriangle, Activity, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 import StatCard from '../components/StatCard';
 import PlantCard from '../components/PlantCard';
@@ -22,7 +22,7 @@ export default function DashboardPage() {
       const d = await fetchDashboard();
       setData(d);
     } catch (e) {
-      toast.error(e.response?.data?.detail || 'Could not load dashboard');
+      toast.error(e.message || 'Could not load dashboard');
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,7 @@ export default function DashboardPage() {
       setNewPlant({ name: '', species: '', watering_interval_days: 7 });
       load();
     } catch (e) {
-      toast.error(e.response?.data?.detail || 'Could not create plant');
+      toast.error(e.message || 'Could not create plant');
     }
   };
 
@@ -92,7 +92,7 @@ export default function DashboardPage() {
       setModalPlant(null);
       load();
     } catch (e) {
-      toast.error(e.response?.data?.detail || 'Update failed');
+      toast.error(e.message || 'Update failed');
     }
   };
 
