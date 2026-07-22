@@ -105,9 +105,4 @@ plant-pal-ai/
     services/
 ```
 
-## Notes
-
-- SQLite file `plant_pal.db` is created beside `backend/` on first run.
-- Uploaded images and heatmaps are stored under `backend/uploads/` and served at `/static/uploads/`.
-- Replace the demo training images with your own dataset for meaningful accuracy; the demo run is for **end-to-end wiring**, not agronomic validation.
 
